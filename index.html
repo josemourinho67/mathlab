@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Mathlab — treino de fluência matemática</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="description" content="Treino rápido de cálculo e álgebra, com exercícios gerados sem limite. Funciona offline.">
+  <meta name="theme-color" content="#15131b">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+  <!-- use-credentials: permite ler o manifesto mesmo quando o site exige login -->
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preload" href="./fonts/math.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+<!--app-->
+  <div class="notice" id="update-notice" role="status" hidden>
+    <span>Nova versão disponível.</span>
+    <button type="button" class="text-button" id="update-apply">Atualizar</button>
+  </div>
+
+  <main>
+    <!-- Treinar -->
+    <section class="view" id="view-home" aria-labelledby="home-title">
+      <header class="home-head">
+        <h1 id="home-title">Mathlab</h1>
+        <button type="button" class="text-button" id="home-install" hidden>Instalar</button>
+      </header>
+
+      <div class="sample">
+        <p class="label">Exemplo</p>
+        <div class="sample-math" id="sample"></div>
+      </div>
+
+      <form id="setup" novalidate>
+        <div class="setup-grid">
+          <fieldset>
+            <legend>Modo</legend>
+            <div class="segmented">
+              <label><input type="radio" name="mode" value="infinite"><span>Infinito</span></label>
+              <label><input type="radio" name="mode" value="sprint"><span>Sprint</span></label>
+              <label><input type="radio" name="mode" value="precision"><span>Precisão</span></label>
+            </div>
+            <p class="hint" id="infinite-hint">Questões sem fim e sem tempo.</p>
+            <div class="parameter" id="sprint-options" hidden>
+              <label for="sprint-value">Duração</label>
+              <input id="sprint-value" name="sprintValue" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="sprint-hint">
+              <div class="segmented small" role="radiogroup" aria-label="Unidade">
+                <label><input type="radio" name="sprintUnit" value="s"><span>seg</span></label>
+                <label><input type="radio" name="sprintUnit" value="min"><span>min</span></label>
+              </div>
+            </div>
+            <p class="hint" id="sprint-hint" hidden></p>
+            <div class="parameter" id="precision-options" hidden>
+              <label for="precision-count">Questões</label>
+              <input id="precision-count" name="precisionCount" type="text" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="precision-hint">
+            </div>
+            <p class="hint" id="precision-hint" hidden></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Tópicos</legend>
+            <div class="chips" id="topics-basic"></div>
+            <p class="sublabel" id="optional-label">Opcionais</p>
+            <div class="chips" id="topics-optional"></div>
+            <p class="hint error" id="topics-hint" hidden>Selecione ao menos um tópico.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Dificuldade</legend>
+            <div class="segmented" id="difficulties"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Resposta</legend>
+            <div class="segmented">
+              <label><input type="radio" name="method" value="typed"><span>Digitar</span></label>
+              <label><input type="radio" name="method" value="choice"><span>Múltipla escolha</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="start-bar">
+          <button type="submit" class="primary" id="start">Iniciar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Sessão -->
+    <section class="view training" id="view-training" aria-label="Sessão de treino" hidden>
+      <header class="train-head">
+        <button type="button" class="text-button quiet" id="end-session">Encerrar</button>
+        <p class="train-main" id="train-main" role="timer" aria-live="off"></p>
+        <button type="button" class="text-button quiet" id="switch-method"></button>
+      </header>
+      <dl class="train-stats">
+        <div><dt>Certas</dt><dd id="live-correct">0</dd></div>
+        <div><dt>Acerto</dt><dd id="live-accuracy">–</dd></div>
+        <div><dt>Média</dt><dd id="live-average">–</dd></div>
+      </dl>
+
+      <div class="problem" id="problem">
+        <p class="label" id="instruction"></p>
+        <div class="expression" id="expression"></div>
+        <p class="given" id="given" hidden></p>
+      </div>
+
+      <div class="answer">
+        <form class="answer-line" id="typed-form" autocomplete="off" novalidate>
+          <label for="answer-input" id="answer-prefix" class="answer-prefix"></label>
+          <input id="answer-input" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" aria-describedby="feedback">
+          <button type="submit" class="confirm" aria-label="Confirmar resposta">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+          </button>
+        </form>
+        <div class="choices" id="choices" role="group" aria-label="Alternativas" hidden></div>
+        <p class="feedback" id="feedback" role="status"></p>
+        <div class="answer-actions">
+          <button type="button" class="key" id="key-sign" aria-label="Trocar o sinal">±</button>
+          <button type="button" class="key" id="key-fraction" aria-label="Barra de fração" hidden>a/b</button>
+          <button type="button" class="text-button quiet push" id="skip">Pular</button>
+          <button type="button" class="continue push" id="continue" hidden>Continuar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resultado -->
+    <section class="view" id="view-results" aria-labelledby="result-title" hidden>
+      <p class="label" id="result-mode"></p>
+      <h2 class="result-figure" id="result-title" tabindex="-1"></h2>
+      <p class="result-note" id="result-note"></p>
+      <dl class="figures" id="result-figures"></dl>
+      <div id="mistakes-block" hidden>
+        <h3>Erros desta sessão</h3>
+        <ul class="mistakes" id="mistakes"></ul>
+      </div>
+      <div class="start-bar split">
+        <button type="button" class="secondary" id="result-back">Voltar</button>
+        <button type="button" class="primary" id="result-again">Treinar de novo</button>
+      </div>
+    </section>
+
+    <!-- Desempenho -->
+    <section class="view" id="view-stats" aria-labelledby="stats-title" hidden>
+      <h2 id="stats-title">Desempenho</h2>
+      <p class="hint error" id="storage-warning" hidden>O navegador está bloqueando o armazenamento. As estatísticas serão perdidas ao fechar o app.</p>
+      <p class="empty" id="stats-empty" hidden>Nenhuma questão respondida ainda. Inicie um treino e seus números aparecem aqui.</p>
+      <div id="stats-content">
+        <dl class="figures" id="stats-totals"></dl>
+        <h3>Por tópico</h3>
+        <table class="topic-table">
+          <thead><tr><th scope="col">Tópico</th><th scope="col">Questões</th><th scope="col">Acerto</th><th scope="col">Média</th></tr></thead>
+          <tbody id="stats-topics"></tbody>
+        </table>
+        <h3>Recordes de sprint</h3>
+        <p class="hint" id="records-empty">Complete um sprint até o fim para registrar um recorde.</p>
+        <ul class="records" id="records"></ul>
+        <div id="last-session-block">
+          <h3 id="last-session-title">Última sessão</h3>
+          <dl class="figures compact" id="last-session"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section class="view" id="view-prefs" aria-labelledby="prefs-title" hidden>
+      <h2 id="prefs-title">Ajustes</h2>
+
+      <label class="switch-row">
+        <span><strong>Avanço automático</strong><small>Ao acertar, a próxima questão aparece na hora.</small></span>
+        <input type="checkbox" role="switch" id="auto-advance">
+      </label>
+
+      <h3>Instalar o app</h3>
+      <p class="hint" id="install-text"></p>
+      <button type="button" class="secondary" id="install" hidden>Instalar Mathlab</button>
+
+      <h3>Atualização</h3>
+      <p class="hint" id="version-text">As atualizações são verificadas ao abrir o app.</p>
+      <button type="button" class="secondary" id="check-update">Verificar agora</button>
+
+      <h3>Estatísticas</h3>
+      <p class="hint" id="reset-text">Cada questão conta uma vez, pela primeira tentativa. Pular sem responder conta como erro.</p>
+      <div class="button-row">
+        <button type="button" class="secondary" id="reset">Apagar estatísticas</button>
+        <button type="button" class="danger" id="reset-confirm" hidden>Apagar tudo</button>
+        <button type="button" class="secondary" id="reset-cancel" hidden>Cancelar</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="Principal">
+    <button type="button" data-view="home">Treinar</button>
+    <button type="button" data-view="stats">Desempenho</button>
+    <button type="button" data-view="prefs">Ajustes</button>
+  </nav>
+  <noscript>O Mathlab precisa de JavaScript para funcionar.</noscript>
+<!--/app-->
+</body>
+</html>

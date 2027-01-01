@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Site estático: sem comando de build. Os cabeçalhos ficam em _headers para que
+# valham também no deploy por arrastar e soltar.
+[build]
+  publish = "."
